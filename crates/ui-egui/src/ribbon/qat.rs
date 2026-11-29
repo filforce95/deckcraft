@@ -167,7 +167,7 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     for (i, q) in items.iter().enumerate() {
         let on = q.id == "app.home" && app.backstage_open();
         let en = is_enabled(app, &q.id);
-        let r = crate::widgets::icon_toggle(ui, q.icon(), &tip(q, i, mac), en, on);
+        let r = crate::widgets::icon_toggle_with_caption(ui, q.icon(), &tip(q, i, mac), en, on);
         if r.clicked() {
             run(app, q);
         }

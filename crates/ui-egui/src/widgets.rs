@@ -270,8 +270,12 @@ pub fn check_item(ui: &mut Ui, label: &str, enabled: bool, on: bool) -> Response
 
 /// A square icon toggle (B, I, U, alignment…).
 pub fn icon_toggle(ui: &mut Ui, icon: Icon, tip: &str, enabled: bool, on: bool) -> Response {
+    icon_toggle_with_caption(ui, icon, tl!(tip), enabled, on)
+}
+
+/// Draw an icon toggle with a caption the caller has already resolved.
+pub(crate) fn icon_toggle_with_caption(ui: &mut Ui, icon: Icon, caption: &str, enabled: bool, on: bool) -> Response {
     let t = Tokens::get(ui.ctx());
-    let tip = tl!(tip);
     let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 22.0), if enabled { Sense::click() } else { Sense::hover() });
     let painter = ui.painter_at(rect);
     if let Some(c) = bg(ui, &resp, on, &t) {
@@ -279,8 +283,8 @@ pub fn icon_toggle(ui: &mut Ui, icon: Icon, tip: &str, enabled: bool, on: bool) 
     }
     icons::paint(&painter, rect.shrink(3.0), icon, t.text, !enabled);
     // Named for screen readers (and tests) by its tooltip.
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
-    resp.on_hover_text(tip)
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, caption));
+    resp.on_hover_text(caption)
 }
 
 /// Icon with a colour bar under it and a dropdown arrow (Font Color, Highlight, Shape Fill…).
