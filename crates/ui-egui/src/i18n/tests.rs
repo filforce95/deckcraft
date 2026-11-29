@@ -83,15 +83,24 @@ fn a_callers_toolbar_label_stays_literal() {
     let de = fixture_lang("de", DE);
     let mut app = SlideApp::new(Session::with_new(), Services::default());
     app.run("app.qat", json!({"add": "insert.table", "label": "Home"})).unwrap();
-    let saved: UiState = serde_json::from_value(serde_json::to_value(&app.ui).unwrap()).unwrap();
-    let find = |id: &str| saved.qat.iter().find(|q| q.id == id).unwrap().clone();
-    let (home, table) = (find("app.home"), find("insert.table"));
+    app.ui = serde_json::from_value(serde_json::to_value(&app.ui).unwrap()).unwrap();
+    // With macOS shortcuts, neither button gets a positional Alt+number suffix.
+    app.session.mac_keys = true;
     set_current(de);
-    let (home_tip, table_tip) = (crate::qat::tip(&home, 0, true), crate::qat::tip(&table, 6, true));
-    let (home_shown, table_shown) = (home.shown_label(), table.shown_label());
+    let mut h = Harness::builder()
+        .with_context_setup(|ctx| {
+            ctx.global_style_mut(|style| {
+                style.interaction.tooltip_delay = 0.0;
+                style.interaction.show_tooltips_only_when_still = false;
+            });
+        })
+        .build_ui_state(|ui, app| crate::qat::show(app, ui), app);
+    for label in ["Start", "Home"] {
+        h.get_by_role_and_label(Role::Button, label).hover();
+        h.run_steps(3);
+        h.get_by_value(label);
+    }
     set_current(Lang::EN);
-    assert!(home_tip.starts_with("Start") && home_shown == "Start", "a built-in label translates: {home_tip}");
-    assert!(table_tip.starts_with("Home") && table_shown == "Home", "a caller's label stays literal: {table_tip}");
 }
 
 /// A toolbar saved before `literal` existed has no record of where a label came from. The built-in
